@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Plant Dashboard</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Framer Motion (for smooth animations) -->
+  <script src="https://unpkg.com/framer-motion/dist/framer-motion.umd.js"></script>
+
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(to right, #d4fc79, #96e6a1);
+      min-height: 100vh;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      transition: transform 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .floating-bot {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      background: #4ade80;
+      color: white;
+      border-radius: 50%;
+      width: 70px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      cursor: pointer;
+      box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.2);
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+  </style>
+</head>
+<body class="p-6">
+
+  <h1 class="text-4xl font-bold text-center text-green-900 mb-8 animate-pulse">
+    🌱 Smart Plant Dashboard
+  </h1>
+
+  <!-- Dashboard Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+    <!-- Plant Health Card -->
+    <div class="card text-center">
+      <h2 class="text-xl font-semibold text-green-700">Plant Health</h2>
+      <p class="text-4xl font-bold text-green-600 mt-4">85%</p>
+      <p class="text-gray-500 mt-2">Overall Health Status</p>
+    </div>
+
+    <!-- Moisture Chart -->
+    <div class="card">
+      <h2 class="text-xl font-semibold text-green-700 mb-4">Soil Moisture</h2>
+      <canvas id="moistureChart"></canvas>
+    </div>
+
+    <!-- Light Chart -->
+    <div class="card">
+      <h2 class="text-xl font-semibold text-green-700 mb-4">Light Intensity</h2>
+      <canvas id="lightChart"></canvas>
+    </div>
+
+    <!-- Probability Graph -->
+    <div class="card col-span-1 md:col-span-2 lg:col-span-3">
+      <h2 class="text-xl font-semibold text-green-700 mb-4">Health Probability</h2>
+      <canvas id="probabilityChart"></canvas>
+    </div>
+
+  </div>
+
+  <!-- Floating Bot Icon -->
+  <div class="floating-bot" onclick="toggleBot()">🤖</div>
+
+  <!-- Chat Bot Panel -->
+  <div id="botPanel" class="hidden fixed bottom-24 right-6 w-96 bg-white rounded-2xl shadow-xl p-4">
+    <h3 class="text-lg font-bold text-green-700">Smart Plant Bot</h3>
+    <div id="chatBox" class="h-60 overflow-y-auto border p-2 mt-2 rounded-lg bg-gray-50"></div>
+    <div class="flex mt-3">
+      <input id="userInput" type="text" placeholder="Ask something..." class="flex-1 p-2 border rounded-lg" />
+      <button onclick="sendMessage()" class="ml-2 px-4 py-2 bg-green-500 text-white rounded-lg">Send</button>
+    </div>
+  </div>
+
+  <script>
+    // Chart Data
+    new Chart(document.getElementById("moistureChart"), {
+      type: "bar",
+      data: {
+        labels: ["Morning", "Afternoon", "Evening"],
+        datasets: [{ label: "Moisture %", data: [70, 55, 60], backgroundColor: "#4ade80" }]
+      }
+    });
+
+    new Chart(document.getElementById("lightChart"), {
+      type: "pie",
+      data: {
+        labels: ["Low", "Medium", "High"],
+        datasets: [{ data: [20, 50, 30], backgroundColor: ["#bbf7d0", "#4ade80", "#166534"] }]
+      }
+    });
+
+    new Chart(document.getElementById("probabilityChart"), {
+      type: "line",
+      data: {
+        labels: ["Day 1", "Day 2", "Day 3", "Day 4"],
+        datasets: [{ label: "Health Probability %", data: [80, 85, 83, 87], borderColor: "#22c55e", fill: false }]
+      }
+    });
+
+    // Chat Bot Toggle
+    function toggleBot() {
+      const panel = document.getElementById("botPanel");
+      panel.classList.toggle("hidden");
+    }
+
+    // Chat Function
+    function sendMessage() {
+      const input = document.getElementById("userInput");
+      const chatBox = document.getElementById("chatBox");
+
+      const msg = document.createElement("p");
+      msg.className = "text-right text-green-700";
+      msg.textContent = input.value;
+      chatBox.appendChild(msg);
+
+      // TODO: Call backend API (ChatGPT) here
+      const reply = document.createElement("p");
+      reply.className = "text-left text-gray-700";
+      reply.textContent = "🤖 Thinking...";
+      chatBox.appendChild(reply);
+
+      chatBox.scrollTop = chatBox.scrollHeight;
+      input.value = "";
+    }
+  </script>
+</body>
+</html>
